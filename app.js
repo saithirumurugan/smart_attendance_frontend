@@ -17,55 +17,92 @@ document.addEventListener('DOMContentLoaded', () => {
     const API_BASE = 'http://localhost:5000/api';
 
     // ─── ALERT SYSTEM ─────────────────────────────────────
-    // type: 'success' (green) | 'danger' (red) | 'warning' (yellow) | 'orange' | 'info' (blue)
-    let activeAlerts = {};  // id → alertDiv, to prevent duplicates
+    // One alert at a time per ID. Supports:
+    //   'success' (green) | 'danger' (red) | 'warning' (yellow) | 'orange' | 'info' (blue)
+    let activeAlerts = {};  // id → alertDiv
 
-    function showAlert(message, type, id = null, duration = 4500) {
+    const ALERT_ICONS = {
+        success: '✅',
+        danger:  '⛔',
+        warning: '⚠️',
+        orange:  '🟠',
+        info:    'ℹ️'
+    };
+
+    function showAlert(message, type, id = null, duration = 4500, progress = null) {
         const container = document.getElementById('alert-container');
         if (!container) return;
 
-        // If same-id alert already showing, skip
-        if (id && activeAlerts[id]) return;
+        // If same-id alert exists, update it rather than creating a new one
+        if (id && activeAlerts[id]) {
+            const alertDiv = activeAlerts[id];
+            alertDiv.className = `alert alert-${type}`;
 
-        const icons = {
-            success: '✅',
-            danger:  '⛔',
-            warning: '👀',
-            orange:  '📷',
-            info:    'ℹ️'
-        };
+            const iconSpan = alertDiv.querySelector('.alert-icon');
+            if (iconSpan) iconSpan.textContent = ALERT_ICONS[type] || 'ℹ️';
+
+            const msgSpan = alertDiv.querySelector('.alert-msg');
+            if (msgSpan) {
+                msgSpan.innerHTML = buildMsgHTML(message, progress);
+            }
+
+            if (alertDiv._timeoutId) clearTimeout(alertDiv._timeoutId);
+            if (duration !== Infinity) {
+                alertDiv._timeoutId = setTimeout(() => dismissAlert(alertDiv, id), duration);
+            }
+            return;
+        }
 
         const alertDiv = document.createElement('div');
         alertDiv.className = `alert alert-${type}`;
-
         alertDiv.innerHTML = `
-            <span class="alert-icon">${icons[type] || 'ℹ️'}</span>
-            <span class="alert-msg">${message}</span>
-            <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+            <span class="alert-icon">${ALERT_ICONS[type] || 'ℹ️'}</span>
+            <span class="alert-msg">${buildMsgHTML(message, progress)}</span>
+            <button class="alert-close" aria-label="Dismiss">✕</button>
         `;
+        alertDiv.querySelector('.alert-close').addEventListener('click', () => dismissAlert(alertDiv, id));
 
         container.appendChild(alertDiv);
         if (id) activeAlerts[id] = alertDiv;
 
+        if (duration !== Infinity) {
+            alertDiv._timeoutId = setTimeout(() => dismissAlert(alertDiv, id), duration);
+        }
+    }
+
+    function buildMsgHTML(message, progress) {
+        if (progress !== null) {
+            return `<div>${message}</div>
+                <div class="scan-progress-bar-container">
+                    <div class="scan-progress-bar" style="width: ${progress}%"></div>
+                </div>`;
+        }
+        return message;
+    }
+
+    function dismissAlert(alertDiv, id) {
+        if (!alertDiv || !alertDiv.parentElement) return;
+        alertDiv.classList.add('alert-out');
         setTimeout(() => {
-            alertDiv.classList.add('alert-out');
-            setTimeout(() => {
-                alertDiv.remove();
-                if (id) delete activeAlerts[id];
-            }, 400);
-        }, duration);
+            alertDiv.remove();
+            if (id && activeAlerts[id] === alertDiv) delete activeAlerts[id];
+        }, 400);
     }
 
     function clearAlert(id) {
         if (activeAlerts[id]) {
-            activeAlerts[id].classList.add('alert-out');
-            setTimeout(() => {
-                if (activeAlerts[id]) {
-                    activeAlerts[id].remove();
-                    delete activeAlerts[id];
-                }
-            }, 400);
+            dismissAlert(activeAlerts[id], id);
         }
+    }
+
+    function clearAllAlerts() {
+        Object.keys(activeAlerts).forEach(id => clearAlert(id));
+        // Also clear any untracked alerts
+        document.querySelectorAll('.alert').forEach(el => {
+            el.classList.add('alert-out');
+            setTimeout(() => el.remove(), 400);
+        });
+        activeAlerts = {};
     }
 
     // ─── DATE ─────────────────────────────────────────────
@@ -73,59 +110,143 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dateInput) dateInput.valueAsDate = new Date();
 
     // ─── REGISTRATION ─────────────────────────────────────
-    const regVideo       = document.getElementById('registration-video');
-    const regCanvas      = document.getElementById('registration-canvas');
-    const startRegCamBtn = document.getElementById('start-reg-camera');
-    const captureFaceBtn = document.getElementById('capture-face');
-    const regPlaceholder = document.getElementById('registration-placeholder');
-    const captureStatus  = document.getElementById('capture-status');
-    const regForm        = document.getElementById('registration-form');
+    const regVideo        = document.getElementById('registration-video');
+    const regCanvas       = document.getElementById('registration-canvas');
+    const regPreview      = document.getElementById('registration-preview');
+    const startRegCamBtn  = document.getElementById('start-reg-camera');
+    const captureFaceBtn  = document.getElementById('capture-face');
+    const retakeFaceBtn   = document.getElementById('retake-face');
+    const regPlaceholder  = document.getElementById('registration-placeholder');
+    const captureStatusBox = document.getElementById('capture-status-box');
+    const regForm         = document.getElementById('registration-form');
+    const submitRegBtn    = document.getElementById('submit-reg');
 
     let regStream = null;
-    let capturedImageBase64 = null;
+    let capturedImageBase64 = null; // single validated image
+
+    function setCaptureStatusBox(message, type) {
+        // type: 'success' | 'error' | 'info'
+        captureStatusBox.className = `capture-status-box capture-status-${type}`;
+        captureStatusBox.textContent = message;
+        captureStatusBox.style.display = 'block';
+    }
+
+    function resetRegistrationUI() {
+        capturedImageBase64 = null;
+        submitRegBtn.disabled = true;
+        retakeFaceBtn.style.display = 'none';
+        captureFaceBtn.style.display = 'inline-flex';
+        captureStatusBox.style.display = 'none';
+        if (regPreview) regPreview.style.display = 'none';
+        if (regVideo) regVideo.style.display = regStream ? 'block' : 'none';
+        if (regPlaceholder) regPlaceholder.style.display = regStream ? 'none' : 'flex';
+    }
 
     if (startRegCamBtn) {
         startRegCamBtn.addEventListener('click', async () => {
             if (!regStream) {
                 try {
-                    regStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                    regStream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+                    });
                     regVideo.srcObject = regStream;
                     regVideo.style.display = 'block';
                     regPlaceholder.style.display = 'none';
+                    if (regPreview) regPreview.style.display = 'none';
                     captureFaceBtn.disabled = false;
                     startRegCamBtn.textContent = 'Stop Camera';
+                    startRegCamBtn.classList.add('btn-danger');
+                    captureStatusBox.style.display = 'none';
                 } catch {
-                    showAlert('Camera access denied. Please allow camera permissions.', 'danger');
+                    showAlert('Camera access denied. Please allow camera permissions.', 'danger', 'reg-cam', 6000);
                 }
             } else {
+                // Stop camera
                 regStream.getTracks().forEach(t => t.stop());
                 regStream = null;
                 regVideo.style.display = 'none';
                 regPlaceholder.style.display = 'flex';
                 captureFaceBtn.disabled = true;
                 startRegCamBtn.textContent = 'Start Camera';
+                startRegCamBtn.classList.remove('btn-danger');
+                resetRegistrationUI();
             }
         });
     }
 
     if (captureFaceBtn) {
-        captureFaceBtn.addEventListener('click', () => {
+        captureFaceBtn.addEventListener('click', async () => {
             if (!regStream) return;
-            regCanvas.width  = regVideo.videoWidth;
-            regCanvas.height = regVideo.videoHeight;
+
+            captureFaceBtn.textContent = 'Validating…';
+            captureFaceBtn.disabled = true;
+            captureStatusBox.style.display = 'none';
+
+            // Draw frame from live video
+            regCanvas.width  = regVideo.videoWidth  || 640;
+            regCanvas.height = regVideo.videoHeight || 480;
             regCanvas.getContext('2d').drawImage(regVideo, 0, 0);
-            capturedImageBase64 = regCanvas.toDataURL('image/jpeg', 0.92);
-            captureStatus.style.display = 'block';
-            showAlert('Face captured! Fill in details and submit.', 'success', null, 3000);
-            setTimeout(() => captureStatus.style.display = 'none', 3000);
+            const imgBase64 = regCanvas.toDataURL('image/jpeg', 0.93);
+
+            try {
+                const res  = await fetch(`${API_BASE}/validate_face`, {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ face_image: imgBase64 })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    // Validation failed — show reason, allow retake
+                    setCaptureStatusBox(`❌ ${data.error}`, 'error');
+                    captureFaceBtn.textContent = 'Capture Face';
+                    captureFaceBtn.disabled = false;
+                    return;
+                }
+
+                // ✅ Valid image captured
+                capturedImageBase64 = imgBase64;
+
+                // Show preview; hide live feed
+                if (regPreview) {
+                    regPreview.src = imgBase64;
+                    regPreview.style.display = 'block';
+                }
+                regVideo.style.display = 'none';
+
+                captureFaceBtn.style.display = 'none';
+                retakeFaceBtn.style.display = 'inline-flex';
+                submitRegBtn.disabled = false;
+                setCaptureStatusBox('✅ Face captured successfully! You can now register.', 'success');
+
+            } catch {
+                setCaptureStatusBox('❌ Cannot connect to backend. Is the server running?', 'error');
+                captureFaceBtn.textContent = 'Capture Face';
+                captureFaceBtn.disabled = false;
+            }
+        });
+    }
+
+    if (retakeFaceBtn) {
+        retakeFaceBtn.addEventListener('click', () => {
+            capturedImageBase64 = null;
+            submitRegBtn.disabled = true;
+            retakeFaceBtn.style.display = 'none';
+            captureFaceBtn.style.display = 'inline-flex';
+            captureFaceBtn.textContent = 'Capture Face';
+            captureFaceBtn.disabled = false;
+            if (regPreview) regPreview.style.display = 'none';
+            regVideo.style.display = 'block';
+            captureStatusBox.style.display = 'none';
         });
     }
 
     if (regForm) {
         regForm.addEventListener('submit', async e => {
             e.preventDefault();
+
             if (!capturedImageBase64) {
-                showAlert('Please capture a face image first!', 'warning');
+                showAlert('Please capture a valid face image first.', 'warning', 'reg-warn', 4000);
                 return;
             }
 
@@ -133,63 +254,89 @@ document.addEventListener('DOMContentLoaded', () => {
             const name       = document.getElementById('student-name').value.trim();
             const department = document.getElementById('department').value.trim();
 
-            const btn = document.getElementById('submit-reg');
-            btn.disabled = true;
-            btn.textContent = 'Registering...';
+            if (!studentId || !name || !department) {
+                showAlert('Please fill in all fields before registering.', 'warning', 'reg-warn', 4000);
+                return;
+            }
+
+            submitRegBtn.disabled = true;
+            submitRegBtn.textContent = 'Registering…';
 
             try {
                 const res  = await fetch(`${API_BASE}/register`, {
-                    method: 'POST',
+                    method:  'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ student_id: studentId, name, department, face_image: capturedImageBase64 })
+                    body:    JSON.stringify({
+                        student_id:  studentId,
+                        name,
+                        department,
+                        face_image:  capturedImageBase64
+                    })
                 });
                 const data = await res.json();
 
                 if (res.ok) {
-                    showAlert(`✅ ${name} registered successfully!`, 'success', null, 5000);
+                    showAlert(`✅ ${name} registered successfully!`, 'success', null, 6000);
                     regForm.reset();
                     capturedImageBase64 = null;
+
+                    // Stop camera and reset UI
                     if (regStream) { regStream.getTracks().forEach(t => t.stop()); regStream = null; }
                     regVideo.style.display = 'none';
+                    if (regPreview) regPreview.style.display = 'none';
                     regPlaceholder.style.display = 'flex';
                     startRegCamBtn.textContent = 'Start Camera';
+                    startRegCamBtn.classList.remove('btn-danger');
+                    captureFaceBtn.textContent = 'Capture Face';
+                    captureFaceBtn.style.display = 'inline-flex';
                     captureFaceBtn.disabled = true;
+                    retakeFaceBtn.style.display = 'none';
+                    captureStatusBox.style.display = 'none';
                 } else {
-                    showAlert(`Error: ${data.error}`, 'danger', null, 6000);
+                    showAlert(`❌ ${data.error}`, 'danger', null, 6000);
                 }
             } catch {
-                showAlert('Cannot connect to backend. Is the server running?', 'danger');
+                showAlert('Cannot connect to backend. Is the server running?', 'danger', null, 6000);
             } finally {
-                btn.disabled = false;
-                btn.textContent = 'Register Student';
+                submitRegBtn.disabled = !capturedImageBase64;
+                submitRegBtn.textContent = 'Register Student';
             }
         });
     }
 
-    // ─── LIVE ATTENDANCE ──────────────────────────────────
+    // ─── LIVE ATTENDANCE STATE MACHINE ────────────────────
     const toggleCamBtn    = document.getElementById('toggle-camera-btn');
     const recentScansBody = document.getElementById('recent-scans-body');
 
-    let liveStream        = null;
-    let attendanceTimer   = null;
+    let liveStream      = null;
+    let attendanceTimer = null;
 
-    // Cooldown: don't re-alert same person within 60 seconds
-    const studentCooldowns = {};   // student_id → timestamp
+    // State machine
+    const STATE_EMPTY    = 'EMPTY';
+    const STATE_SCANNING = 'SCANNING';
+    const STATE_VERIFIED = 'VERIFIED';
+    const STATE_UNKNOWN  = 'UNKNOWN';
 
-    // "No face" consecutive counter — to distinguish "looking away" vs "empty room"
-    let noFaceCount = 0;
+    let currentState       = STATE_EMPTY;
+    let noFaceCount        = 0;
+    let scanCount          = 0;
+    const MAX_SCAN_FRAMES  = 5;
+    let accumulatedMatches = [];
+    let activeVerifiedUser = null;
 
     if (toggleCamBtn) {
         toggleCamBtn.addEventListener('click', async () => {
             if (!liveStream) {
                 try {
-                    liveStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                    liveStream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: { ideal: 640 }, height: { ideal: 480 } }
+                    });
 
-                    const videoEl       = document.createElement('video');
-                    videoEl.srcObject   = liveStream;
-                    videoEl.autoplay    = true;
-                    videoEl.playsInline = true;
-                    videoEl.id          = 'camera-feed';
+                    const videoEl         = document.createElement('video');
+                    videoEl.srcObject     = liveStream;
+                    videoEl.autoplay      = true;
+                    videoEl.playsInline   = true;
+                    videoEl.id            = 'camera-feed';
                     videoEl.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:12px;';
 
                     const feed = document.getElementById('camera-feed');
@@ -198,7 +345,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     toggleCamBtn.textContent = 'Stop Camera / Disconnect';
                     toggleCamBtn.classList.add('btn-danger');
 
-                    noFaceCount = 0;
+                    // Reset state
+                    noFaceCount        = 0;
+                    currentState       = STATE_EMPTY;
+                    scanCount          = 0;
+                    accumulatedMatches = [];
+                    activeVerifiedUser = null;
+
+                    // Initial status
+                    clearAllAlerts();
+                    showAlert('No Face Detected.', 'orange', 'attendance', Infinity);
+
                     const liveCanvas = document.createElement('canvas');
 
                     attendanceTimer = setInterval(async () => {
@@ -207,24 +364,23 @@ document.addEventListener('DOMContentLoaded', () => {
                         liveCanvas.width  = videoEl.videoWidth;
                         liveCanvas.height = videoEl.videoHeight;
                         liveCanvas.getContext('2d').drawImage(videoEl, 0, 0);
-
                         const frameBase64 = liveCanvas.toDataURL('image/jpeg', 0.88);
 
                         try {
                             const res  = await fetch(`${API_BASE}/attendance`, {
-                                method: 'POST',
+                                method:  'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ face_image: frameBase64 })
+                                body:    JSON.stringify({ face_image: frameBase64 })
                             });
                             if (!res.ok) return;
                             const data = await res.json();
-                            handleResponse(data);
-                        } catch { /* silent */ }
+                            handleAttendanceResponse(data);
+                        } catch { /* silent network error */ }
 
-                    }, 3000);
+                    }, 1500);
 
                 } catch {
-                    showAlert('Cannot access camera. Please allow permissions.', 'danger');
+                    showAlert('Camera unavailable. Please check your camera or permissions.', 'danger', null, 6000);
                 }
 
             } else {
@@ -236,12 +392,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function stopLiveCamera(btn) {
         if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
         clearInterval(attendanceTimer);
-        noFaceCount = 0;
+        noFaceCount        = 0;
+        currentState       = STATE_EMPTY;
+        scanCount          = 0;
+        accumulatedMatches = [];
+        activeVerifiedUser = null;
 
-        const imgEl   = document.createElement('img');
-        imgEl.id      = 'camera-feed';
-        imgEl.src     = 'placeholder.jpg';
-        imgEl.alt     = 'Camera Feed';
+        const imgEl         = document.createElement('img');
+        imgEl.id            = 'camera-feed';
+        imgEl.src           = 'placeholder.jpg';
+        imgEl.alt           = 'Camera Feed';
         imgEl.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:12px;';
 
         const feed = document.getElementById('camera-feed');
@@ -250,63 +410,152 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.textContent = 'Start Camera / Connect to Backend';
         btn.classList.remove('btn-danger');
 
-        // Clear any active attendance alerts
-        clearAlert('attendance');
+        clearAllAlerts();
     }
 
-    function handleResponse(data) {
+    /**
+     * Centralised alert dispatcher for live attendance.
+     * Enforces: only one alert at a time, exact messages, correct colours.
+     */
+    function setAttendanceAlert(message, type) {
+        // Replace existing attendance alert with the new one (no duplicates)
+        clearAlert('attendance');
+        showAlert(message, type, 'attendance', Infinity);
+    }
+
+    function handleAttendanceResponse(data) {
         const status = data.status;
 
-        if (status === 'Success') {
-            // ✅ GREEN — Verified, attendance marked
-            noFaceCount = 0;
-            const sid   = data.student_id;
-            const now   = Date.now();
+        // ── Hard stops: conditions that abort scanning ──────
+        if (status === 'Multiple Faces') {
+            currentState       = STATE_EMPTY;
+            scanCount          = 0;
+            accumulatedMatches = [];
+            activeVerifiedUser = null;
+            noFaceCount        = 0;
+            setAttendanceAlert('Multiple Faces Detected.', 'danger');
+            return;
+        }
 
-            // 1-minute cooldown per student
-            if (studentCooldowns[sid] && (now - studentCooldowns[sid]) < 60000) return;
-            studentCooldowns[sid] = now;
+        if (status === 'Low Light') {
+            currentState       = STATE_EMPTY;
+            scanCount          = 0;
+            accumulatedMatches = [];
+            activeVerifiedUser = null;
+            noFaceCount        = 0;
+            setAttendanceAlert('Low Lighting Detected. Please move to a brighter area.', 'orange');
+            return;
+        }
 
-            clearAlert('attendance');
-            showAlert(`✅ Verified! Welcome, ${data.name} — Attendance Marked`, 'success', 'attendance', 5000);
-            addRecentScan(data.name, data.student_id, data.time, 'Present');
-
-        } else if (status === 'Already Marked') {
-            // ✅ GREEN (softer) — Already marked, recognised person
-            noFaceCount = 0;
-            const sid   = data.student_id;
-            const now   = Date.now();
-
-            if (studentCooldowns[sid] && (now - studentCooldowns[sid]) < 60000) return;
-            studentCooldowns[sid] = now;
-
-            clearAlert('attendance');
-            showAlert(`✅ ${data.name} — Already Verified Today`, 'success', 'attendance', 4000);
-
-        } else if (status === 'Unknown Person') {
-            // ⛔ RED — Unknown face
-            noFaceCount = 0;
-            clearAlert('attendance');
-            showAlert('⛔ Unknown Person! Please register first.', 'danger', 'attendance', 5000);
-
-        } else if (status === 'No Face') {
-            // No face detected — distinguish between "looking away" and "empty room"
+        // ── No face in frame ────────────────────────────────
+        if (status === 'No Face') {
             noFaceCount++;
 
-            if (noFaceCount >= 4) {
-                // 4+ consecutive = room likely empty
-                // 📷 ORANGE — No one in camera
-                if (!activeAlerts['attendance'] || !activeAlerts['attendance'].classList.contains('alert-orange')) {
-                    clearAlert('attendance');
-                    showAlert('📷 No one in camera frame', 'orange', 'attendance', 4000);
+            if (noFaceCount >= 3) {
+                // Confirmed empty frame
+                if (currentState !== STATE_EMPTY) {
+                    currentState       = STATE_EMPTY;
+                    scanCount          = 0;
+                    accumulatedMatches = [];
+                    activeVerifiedUser = null;
+                    setAttendanceAlert('No Face Detected.', 'orange');
                 }
             } else {
-                // 1–3 consecutive = person there but not looking properly
-                // 👀 YELLOW — See the camera
-                if (!activeAlerts['attendance'] || !activeAlerts['attendance'].classList.contains('alert-warning')) {
-                    clearAlert('attendance');
-                    showAlert('👀 See the camera! Please look directly at the camera.', 'warning', 'attendance', 3500);
+                // Transient miss — prompt user to look at camera
+                if (currentState !== STATE_EMPTY) {
+                    setAttendanceAlert('Please look directly at the camera.', 'warning');
                 }
+            }
+            return;
+        }
+
+        // ── Face is present ─────────────────────────────────
+        noFaceCount = 0;
+
+        if (currentState === STATE_EMPTY || currentState === STATE_VERIFIED || currentState === STATE_UNKNOWN) {
+            if (currentState === STATE_VERIFIED &&
+                (status === 'Success' || status === 'Already Marked') &&
+                data.student_id === activeVerifiedUser) {
+                // Same verified person still in frame — keep current alert, no update needed
+                return;
+            }
+
+            // New person entering or changing — start scanning
+            currentState       = STATE_SCANNING;
+            scanCount          = 0;
+            accumulatedMatches = [];
+        }
+
+        if (currentState === STATE_SCANNING) {
+            scanCount++;
+            const progress = Math.min((scanCount / MAX_SCAN_FRAMES) * 100, 100);
+
+            if (status === 'Success' || status === 'Already Marked') {
+                accumulatedMatches.push(data);
+            } else {
+                // Unknown person or no_students
+                accumulatedMatches.push(null);
+            }
+
+            // Show scanning progress alert (yellow)
+            setAttendanceAlert(`Please look directly at the camera.`, 'warning');
+
+            // Show scanning progress via direct update with bar
+            if (activeAlerts['attendance']) {
+                const msgSpan = activeAlerts['attendance'].querySelector('.alert-msg');
+                if (msgSpan) {
+                    msgSpan.innerHTML = buildMsgHTML(
+                        `Please look directly at the camera.`,
+                        progress
+                    );
+                }
+            }
+
+            if (scanCount >= MAX_SCAN_FRAMES) {
+                // Evaluate accumulated results
+                const validMatches = accumulatedMatches.filter(m => m !== null);
+
+                // Count votes per student_id
+                const voteCounts = {};
+                for (const m of validMatches) {
+                    const sid = m.student_id;
+                    voteCounts[sid] = (voteCounts[sid] || 0) + 1;
+                }
+
+                // Find best candidate (majority vote: ≥ 2 of 5)
+                let bestMatch = null;
+                let bestVotes = 0;
+                for (const [sid, count] of Object.entries(voteCounts)) {
+                    if (count > bestVotes) {
+                        bestVotes = count;
+                        bestMatch = validMatches.find(m => m.student_id === sid);
+                    }
+                }
+
+                if (bestMatch && bestVotes >= 2) {
+                    currentState       = STATE_VERIFIED;
+                    activeVerifiedUser = bestMatch.student_id;
+
+                    clearAlert('attendance');
+                    if (bestMatch.status === 'Success') {
+                        showAlert('Attendance marked successfully.', 'success', 'attendance', 6000);
+                        addRecentScan(bestMatch.name, bestMatch.student_id, bestMatch.time, 'Present');
+                    } else {
+                        // Already Marked
+                        showAlert('Attendance already marked.', 'info', 'attendance', 6000);
+                    }
+
+                } else {
+                    // Unknown person
+                    currentState       = STATE_UNKNOWN;
+                    activeVerifiedUser = null;
+                    clearAlert('attendance');
+                    showAlert('Unknown Person Detected.', 'danger', 'attendance', 7000);
+                }
+
+                // Reset for next scan cycle
+                scanCount          = 0;
+                accumulatedMatches = [];
             }
         }
     }
@@ -314,6 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function addRecentScan(name, id, time, status) {
         if (!recentScansBody) return;
 
+        // Remove placeholder row
         if (recentScansBody.children.length === 1 &&
             recentScansBody.children[0].innerText.includes('No scans yet')) {
             recentScansBody.innerHTML = '';
@@ -343,10 +593,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fetchReportBtn) {
         fetchReportBtn.addEventListener('click', async () => {
             const date = dateInput.value;
-            if (!date) { showAlert('Please select a date.', 'warning'); return; }
+            if (!date) { showAlert('Please select a date.', 'warning', 'rep-warn', 4000); return; }
 
             fetchReportBtn.disabled    = true;
-            fetchReportBtn.textContent = 'Loading...';
+            fetchReportBtn.textContent = 'Loading…';
 
             try {
                 const res  = await fetch(`${API_BASE}/reports?date=${date}`);
@@ -355,13 +605,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 reportTableBody.innerHTML = '';
 
                 if (!res.ok) {
-                    showAlert(`Error: ${data.error}`, 'danger');
+                    showAlert(`Error: ${data.error}`, 'danger', null, 5000);
                     return;
                 }
 
                 if (data.length === 0) {
                     reportTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No attendance records found for this date</td></tr>';
-                    showAlert('No records found for selected date.', 'info');
+                    showAlert('No records found for the selected date.', 'info', null, 4000);
                     return;
                 }
 
@@ -378,10 +628,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     reportTableBody.appendChild(row);
                 });
 
-                showAlert(`${data.length} record(s) loaded for ${date}`, 'success');
+                showAlert(`${data.length} record(s) loaded for ${date}.`, 'success', null, 4000);
 
             } catch {
-                showAlert('Error fetching reports. Is the backend running?', 'danger');
+                showAlert('Error fetching reports. Is the backend running?', 'danger', null, 5000);
             } finally {
                 fetchReportBtn.disabled    = false;
                 fetchReportBtn.textContent = 'Fetch Report';
@@ -392,8 +642,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (exportCsvBtn) {
         exportCsvBtn.addEventListener('click', () => {
             const rows = document.querySelectorAll('#report-table-body tr');
-            if (!rows.length || rows[0].innerText.includes('No attendance')) {
-                showAlert('No data to export.', 'warning'); return;
+            if (!rows.length || rows[0].innerText.includes('No attendance') || rows[0].innerText.includes('Select a date')) {
+                showAlert('No data to export.', 'warning', null, 3000);
+                return;
             }
 
             const csv = ['Student ID,Name,Department,Date,Time,Status'];
@@ -410,7 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            showAlert('CSV exported!', 'success', null, 3000);
+            showAlert('CSV exported successfully!', 'success', null, 3000);
         });
     }
 });

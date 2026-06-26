@@ -116,6 +116,42 @@ h3 { font-size:1.1rem; font-weight:600; color: var(--text-muted); }
 .btn:disabled   { opacity:0.55; cursor:not-allowed; transform:none; box-shadow:none; }
 .btn-danger     { background:var(--danger); }
 .btn-danger:hover { background:#dc2626; box-shadow:0 4px 14px rgba(239,68,68,0.35); }
+.btn-secondary   { background:rgba(255,255,255,0.08); border:1px solid var(--border); }
+.btn-secondary:hover { background:rgba(255,255,255,0.14); transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,0.2); }
+
+/* Camera action row */
+.camera-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Capture status box */
+.capture-status-box {
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.45;
+    margin-bottom: 0.5rem;
+    border: 1px solid transparent;
+}
+.capture-status-success {
+    background: rgba(16,185,129,0.15);
+    color: #6ee7b7;
+    border-color: rgba(16,185,129,0.35);
+}
+.capture-status-error {
+    background: rgba(239,68,68,0.15);
+    color: #fca5a5;
+    border-color: rgba(239,68,68,0.35);
+}
+.capture-status-info {
+    background: rgba(56,189,248,0.12);
+    color: #7dd3fc;
+    border-color: rgba(56,189,248,0.30);
+}
 
 /* ── Forms ───────────────────────────────────── */
 .form-group { margin-bottom: 1.4rem; }
@@ -274,6 +310,23 @@ tr:hover td { background:rgba(255,255,255,0.04); }
 .alert-out {
     opacity: 0 !important;
     transform: translateX(30px) !important;
+}
+
+/* Progress bar inside alerts */
+.scan-progress-bar-container {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    height: 6px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+}
+.scan-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--warning), #fbbf24);
+    border-radius: 6px;
+    transition: width 0.15s ease-out;
 }
 
 /* ── Keyframes ───────────────────────────────── */

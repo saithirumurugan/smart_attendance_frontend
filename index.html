@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Attendance System</title>
-    <meta name="description" content="Automated face recognition attendance system">
+    <meta name="description" content="Automated face recognition attendance system for secure and accurate tracking">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,9 +16,9 @@
         <div class="logo">Smart Attendance</div>
         <nav>
             <ul>
-                <li><a href="#" data-target="live-attendance" class="active nav-link">Live Attendance</a></li>
-                <li><a href="#" data-target="registration" class="nav-link">Registration</a></li>
-                <li><a href="#" data-target="reports" class="nav-link">Reports</a></li>
+                <li><a href="#" data-target="live-attendance" class="active nav-link" id="nav-live">Live Attendance</a></li>
+                <li><a href="#" data-target="registration" class="nav-link" id="nav-register">Registration</a></li>
+                <li><a href="#" data-target="reports" class="nav-link" id="nav-reports">Reports</a></li>
             </ul>
         </nav>
     </header>
@@ -27,17 +27,17 @@
         <!-- Live Attendance Section -->
         <section id="live-attendance" class="section active glass card">
             <h2>Live Attendance Tracking</h2>
-            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">The system is actively monitoring and recording attendance.</p>
-            
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">The system is actively monitoring and recording attendance in real time.</p>
+
             <div class="camera-container">
                 <img id="camera-feed" src="placeholder.jpg" alt="Camera Feed">
                 <div class="camera-overlay" id="attendance-status">Face Detected</div>
             </div>
-            
+
             <div style="text-align: center;">
                 <button class="btn" id="toggle-camera-btn">Start Camera / Connect to Backend</button>
             </div>
-            
+
             <div style="margin-top: 2rem;">
                 <h3>Recent Scans</h3>
                 <div class="table-container" style="margin-top: 1rem;">
@@ -62,10 +62,12 @@
         <!-- Registration Section -->
         <section id="registration" class="section glass card">
             <h2>Register New Student</h2>
-            <form id="registration-form">
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Add a new student to the system. Capture one clear, front-facing image. The system will automatically validate your image before registration.</p>
+
+            <form id="registration-form" class="card glass">
                 <div class="form-group">
                     <label for="student-id">Student ID</label>
-                    <input type="text" id="student-id" class="form-control" required placeholder="e.g. CS2024-001">
+                    <input type="text" id="student-id" class="form-control" placeholder="e.g. CS2024001" required>
                 </div>
                 <div class="form-group">
                     <label for="student-name">Student Name</label>
@@ -75,36 +77,40 @@
                     <label for="department">Department</label>
                     <input type="text" id="department" class="form-control" required placeholder="Computer Science">
                 </div>
-                
+
                 <div class="form-group">
                     <label>Capture Face</label>
-                    <div style="display:flex; gap: 1rem; align-items: flex-end;">
-                        <div class="camera-container" style="max-width: 320px; height: 240px; margin: 0;">
-                            <video id="registration-video" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
-                            <canvas id="registration-canvas" style="display:none;"></canvas>
-                            <div id="registration-placeholder" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-muted);">No camera</div>
-                        </div>
-                        <div style="display:flex; flex-direction: column; gap: 0.5rem;">
-                            <button type="button" class="btn" id="start-reg-camera">Start Camera</button>
-                            <button type="button" class="btn" id="capture-face" disabled>Capture</button>
+                    <div class="camera-container" style="max-width: 400px; height: 300px; margin: 0 0 1rem 0;">
+                        <video id="registration-video" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
+                        <canvas id="registration-canvas" style="display:none;"></canvas>
+                        <img id="registration-preview" alt="Captured Face" style="width:100%; height:100%; object-fit:cover; display:none; border-radius:12px;">
+                        <div id="registration-placeholder" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted); gap:0.5rem;">
+                            <span style="font-size:2.5rem;">📷</span>
+                            <span>No camera active</span>
                         </div>
                     </div>
-                    <p id="capture-status" style="margin-top: 0.5rem; color: var(--success); font-size: 0.875rem; display:none;">Image captured successfully!</p>
+                    <div id="capture-status-box" class="capture-status-box" style="display:none;"></div>
                 </div>
-                
-                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;" id="submit-reg">Register Student</button>
+
+                <div class="form-group camera-actions">
+                    <button type="button" id="start-reg-camera" class="btn">Start Camera</button>
+                    <button type="button" id="capture-face" class="btn" disabled>Capture Face</button>
+                    <button type="button" id="retake-face" class="btn btn-secondary" style="display:none;">Retake Photo</button>
+                </div>
+
+                <button type="submit" id="submit-reg" class="btn" style="width:100%; margin-top:1rem;" disabled>Register Student</button>
             </form>
         </section>
 
         <!-- Reports Section -->
         <section id="reports" class="section glass card">
             <h2>Attendance Reports</h2>
-            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; flex-wrap: wrap;">
                 <input type="date" id="report-date" class="form-control" style="width: auto;">
                 <button class="btn" id="fetch-report">Fetch Report</button>
-                <button class="btn" style="background: var(--secondary-bg); border: 1px solid var(--border);" id="export-csv">Export CSV</button>
+                <button class="btn btn-secondary" id="export-csv">Export CSV</button>
             </div>
-            
+
             <div class="table-container">
                 <table>
                     <thead>
