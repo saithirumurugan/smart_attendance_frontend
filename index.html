@@ -15,10 +15,12 @@
     <header>
         <div class="logo">Smart Attendance</div>
         <nav>
-            <ul>
+            <ul id="main-nav">
                 <li><a href="#" data-target="live-attendance" class="active nav-link" id="nav-live">Live Attendance</a></li>
                 <li><a href="#" data-target="registration" class="nav-link" id="nav-register">Registration</a></li>
                 <li><a href="#" data-target="reports" class="nav-link" id="nav-reports">Reports</a></li>
+                <li><a href="#" data-target="admin-dashboard" class="nav-link" id="nav-dashboard">Dashboard</a></li>
+                <li><a href="#" data-target="admin-settings" class="nav-link" id="nav-settings">Settings & Tools</a></li>
             </ul>
         </nav>
     </header>
@@ -107,6 +109,7 @@
             <h2>Attendance Reports</h2>
             <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; flex-wrap: wrap;">
                 <input type="date" id="report-date" class="form-control" style="width: auto;">
+                <input type="text" id="report-search" class="form-control" placeholder="Search name or ID..." style="width: 200px;">
                 <button class="btn" id="fetch-report">Fetch Report</button>
                 <button class="btn btn-secondary" id="export-csv">Export CSV</button>
             </div>
@@ -130,8 +133,75 @@
                 </table>
             </div>
         </section>
+
+        <!-- Admin Dashboard Section -->
+        <section id="admin-dashboard" class="section glass card">
+            <h2>Faculty Dashboard</h2>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Total Students</h3><p id="stat-total">0</p></div>
+                <div class="stat-card"><h3>Present Today</h3><p id="stat-present">0</p></div>
+                <div class="stat-card"><h3>Late Today</h3><p id="stat-late">0</p></div>
+                <div class="stat-card"><h3>Absent Today</h3><p id="stat-absent">0</p></div>
+                <div class="stat-card"><h3>Attendance %</h3><p id="stat-percent">0%</p></div>
+            </div>
+            <div class="charts-container" style="display:flex; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;">
+                <div class="chart-box glass" style="flex:1; min-width: 300px; padding: 1rem;"><canvas id="attendancePieChart"></canvas></div>
+            </div>
+        </section>
+
+        <!-- Admin Settings Section -->
+        <section id="admin-settings" class="section glass card">
+            <h2>System Settings & Tools</h2>
+            
+            <div style="display:flex; gap:2rem; flex-wrap: wrap;">
+                <div class="card glass" style="flex:1; min-width: 300px;">
+                    <h3>Time Windows</h3>
+                    <form id="time-settings-form">
+                        <div class="form-group">
+                            <label>Class Start (Present before this)</label>
+                            <input type="time" id="setting-start" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Late Threshold (Late after Class Start, before this)</label>
+                            <input type="time" id="setting-late" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Absent Threshold (Absent after this)</label>
+                            <input type="time" id="setting-absent" class="form-control">
+                        </div>
+                        <button type="submit" class="btn">Save Time Settings</button>
+                    </form>
+                </div>
+
+                <div class="card glass" style="flex:1; min-width: 300px;">
+                    <h3>Holidays</h3>
+                    <form id="holiday-form" style="margin-bottom: 1rem;">
+                        <div style="display:flex; gap: 0.5rem;">
+                            <input type="date" id="holiday-date" class="form-control" required>
+                            <input type="text" id="holiday-desc" class="form-control" placeholder="Description" required>
+                            <button type="submit" class="btn">Add</button>
+                        </div>
+                    </form>
+                    <ul id="holiday-list" style="list-style: none; padding: 0;"></ul>
+                </div>
+            </div>
+
+            <div class="card glass" style="margin-top: 2rem;">
+                <h3>Backup & Restore</h3>
+                <button id="btn-backup" class="btn">Create Database Backup</button>
+                <div class="table-container" style="margin-top: 1rem;">
+                    <table>
+                        <thead><tr><th>Time</th><th>File</th></tr></thead>
+                        <tbody id="backup-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
     </main>
 
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

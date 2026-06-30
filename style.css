@@ -95,6 +95,35 @@ main {
     to   { opacity:1; transform:translateY(0);    }
 }
 
+/* Dashboard Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.stat-card h3 {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.stat-card p {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-light);
+}
+
 .card { padding: 2rem; }
 h2 { margin-bottom:1.5rem; font-size:1.75rem; font-weight:600; }
 h3 { font-size:1.1rem; font-weight:600; color: var(--text-muted); }

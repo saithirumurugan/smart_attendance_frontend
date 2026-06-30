@@ -314,14 +314,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // State machine
     const STATE_EMPTY    = 'EMPTY';
     const STATE_SCANNING = 'SCANNING';
-    const STATE_VERIFIED = 'VERIFIED';
+    const STATE_VERIFIED = 'verified';
     const STATE_UNKNOWN  = 'UNKNOWN';
+
+    // To scan for 5 seconds, take 5 frames at 1 second intervals
+    const MAX_SCAN_FRAMES = 5;
 
     let currentState       = STATE_EMPTY;
     let noFaceCount        = 0;
     let scanCount          = 0;
-    const MAX_SCAN_FRAMES  = 5;
     let accumulatedMatches = [];
+    let liveStream         = null;
     let activeVerifiedUser = null;
 
     if (toggleCamBtn) {
@@ -377,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             handleAttendanceResponse(data);
                         } catch { /* silent network error */ }
 
-                    }, 1500);
+                    }, 1000);
 
                 } catch {
                     showAlert('Camera unavailable. Please check your camera or permissions.', 'danger', null, 6000);
@@ -427,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const status = data.status;
 
         // ── Hard stops: conditions that abort scanning ──────
-        if (status === 'Multiple Faces') {
+        if (status === 'Multiple Faces' || data.message?.includes('Multiple faces')) {
             currentState       = STATE_EMPTY;
             scanCount          = 0;
             accumulatedMatches = [];
@@ -437,13 +440,43 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (status === 'Low Light') {
+        if (status === 'Low Light' || data.message?.includes('Low light')) {
             currentState       = STATE_EMPTY;
             scanCount          = 0;
             accumulatedMatches = [];
             activeVerifiedUser = null;
             noFaceCount        = 0;
             setAttendanceAlert('Low Lighting Detected. Please move to a brighter area.', 'orange');
+            return;
+        }
+        
+        if (data.message?.includes('mask') || data.message?.includes('remove your mask')) {
+            currentState       = STATE_EMPTY;
+            scanCount          = 0;
+            accumulatedMatches = [];
+            activeVerifiedUser = null;
+            noFaceCount        = 0;
+            setAttendanceAlert('Please remove your mask.', 'orange');
+            return;
+        }
+        
+        if (data.message?.includes('too far') || data.message?.includes('move closer')) {
+            currentState       = STATE_EMPTY;
+            scanCount          = 0;
+            accumulatedMatches = [];
+            activeVerifiedUser = null;
+            noFaceCount        = 0;
+            setAttendanceAlert('Face is too far away. Please move closer.', 'warning');
+            return;
+        }
+        
+        if (data.message?.includes('not centered') || data.message?.includes('align your face')) {
+            currentState       = STATE_EMPTY;
+            scanCount          = 0;
+            accumulatedMatches = [];
+            activeVerifiedUser = null;
+            noFaceCount        = 0;
+            setAttendanceAlert('Face is not centered. Please align your face in the middle.', 'warning');
             return;
         }
 
@@ -664,4 +697,175 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert('CSV exported successfully!', 'success', null, 3000);
         });
     }
+
+    // ─── ADMIN LOGIC ────────────────────────────────────────
+
+    async function apiCall(endpoint, method = 'GET', body = null) {
+        const headers = { 'Content-Type': 'application/json' };
+        
+        const options = { method, headers };
+        if (body) options.body = JSON.stringify(body);
+        
+        const res = await fetch(`${API_BASE}${endpoint}`, options);
+        return res;
+    }
+
+    // Dashboard Load
+    const dashboardNav = document.getElementById('nav-dashboard');
+    let pieChart = null;
+    
+    if (dashboardNav) {
+        dashboardNav.addEventListener('click', async () => {
+            try {
+                const res = await apiCall('/admin/dashboard');
+                const data = await res.json();
+                
+                document.getElementById('stat-total').textContent = data.total_students;
+                document.getElementById('stat-present').textContent = data.present_students;
+                document.getElementById('stat-late').textContent = data.late_students;
+                document.getElementById('stat-absent').textContent = data.absent_students;
+                document.getElementById('stat-percent').textContent = `${data.attendance_percentage}%`;
+                
+                // Update Chart
+                const ctx = document.getElementById('attendancePieChart');
+                if (ctx) {
+                    if (pieChart) pieChart.destroy();
+                    pieChart = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Present', 'Late', 'Absent'],
+                            datasets: [{
+                                data: [data.present_students, data.late_students, data.absent_students],
+                                backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: '#e2e8f0' } }
+                            }
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error("Dashboard load failed", err);
+            }
+        });
+    }
+
+    // Settings & Holidays
+    const settingsNav = document.getElementById('nav-settings');
+    if (settingsNav) {
+        settingsNav.addEventListener('click', async () => {
+            try {
+                const res = await apiCall('/admin/settings');
+                const settings = await res.json();
+                if (settings.class_start_time) document.getElementById('setting-start').value = settings.class_start_time;
+                if (settings.late_threshold) document.getElementById('setting-late').value = settings.late_threshold;
+                if (settings.absent_threshold) document.getElementById('setting-absent').value = settings.absent_threshold;
+                
+                loadHolidays();
+                loadBackups();
+            } catch (err) {
+                console.error("Settings load failed", err);
+            }
+        });
+    }
+
+    const timeForm = document.getElementById('time-settings-form');
+    if (timeForm) {
+        timeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                class_start_time: document.getElementById('setting-start').value,
+                late_threshold: document.getElementById('setting-late').value,
+                absent_threshold: document.getElementById('setting-absent').value,
+            };
+            try {
+                const res = await apiCall('/admin/settings', 'POST', data);
+                if (res.ok) showAlert('Time settings saved', 'success');
+            } catch (err) { }
+        });
+    }
+
+    async function loadHolidays() {
+        const ul = document.getElementById('holiday-list');
+        if (!ul) return;
+        try {
+            const res = await apiCall('/admin/holidays');
+            const data = await res.json();
+            ul.innerHTML = data.map(h => `
+                <li style="display:flex; justify-content:space-between; margin-bottom:0.5rem; background:rgba(0,0,0,0.2); padding:0.5rem; border-radius:4px;">
+                    <span>${h.date} - ${h.description}</span>
+                    <button class="btn btn-secondary" style="padding:0.2rem 0.5rem; font-size:0.8rem;" onclick="deleteHoliday(${h.id})">Del</button>
+                </li>
+            `).join('');
+        } catch (e) {}
+    }
+
+    window.deleteHoliday = async function(id) {
+        try {
+            const res = await apiCall(`/admin/holidays?id=${id}`, 'DELETE');
+            if (res.ok) { showAlert('Holiday deleted', 'info'); loadHolidays(); }
+        } catch(e) {}
+    }
+
+    const holForm = document.getElementById('holiday-form');
+    if (holForm) {
+        holForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const date = document.getElementById('holiday-date').value;
+            const desc = document.getElementById('holiday-desc').value;
+            try {
+                const res = await apiCall('/admin/holidays', 'POST', { date, description: desc });
+                if (res.ok) { showAlert('Holiday added', 'success'); holForm.reset(); loadHolidays(); }
+            } catch(e) {}
+        });
+    }
+
+    async function loadBackups() {
+        const tbody = document.getElementById('backup-list');
+        if (!tbody) return;
+        try {
+            const res = await apiCall('/admin/backups');
+            const data = await res.json();
+            tbody.innerHTML = data.map(b => `
+                <tr><td>${b.timestamp}</td><td>${b.filename}</td></tr>
+            `).join('');
+        } catch (e) {}
+    }
+
+    const btnBackup = document.getElementById('btn-backup');
+    if (btnBackup) {
+        btnBackup.addEventListener('click', async () => {
+            btnBackup.disabled = true;
+            btnBackup.textContent = 'Backing up...';
+            try {
+                const res = await apiCall('/admin/backup', 'POST');
+                if (res.ok) { showAlert('Backup created successfully', 'success'); loadBackups(); }
+                else showAlert('Backup failed', 'danger');
+            } catch (e) {
+                showAlert('Backup failed', 'danger');
+            }
+            btnBackup.disabled = false;
+            btnBackup.textContent = 'Create Database Backup';
+        });
+    }
+
+    // Search and Filter functionality for reports
+    const searchInput = document.getElementById('report-search');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const term = searchInput.value.toLowerCase();
+            const rows = document.querySelectorAll('#report-table-body tr');
+            rows.forEach(row => {
+                if (row.children.length > 1) { // ignore placeholder row
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? '' : 'none';
+                }
+            });
+        });
+    }
+
 });
