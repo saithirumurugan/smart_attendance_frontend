@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const regForm         = document.getElementById('registration-form');
     const submitRegBtn    = document.getElementById('submit-reg');
 
-    let regStream = null;
+    let regCameraStream = null;
     let capturedImageBase64 = null; // single validated image
 
     function setCaptureStatusBox(message, type) {
@@ -138,18 +138,18 @@ document.addEventListener('DOMContentLoaded', () => {
         captureFaceBtn.style.display = 'inline-flex';
         captureStatusBox.style.display = 'none';
         if (regPreview) regPreview.style.display = 'none';
-        if (regVideo) regVideo.style.display = regStream ? 'block' : 'none';
-        if (regPlaceholder) regPlaceholder.style.display = regStream ? 'none' : 'flex';
+        if (regVideo) regVideo.style.display = regCameraStream ? 'block' : 'none';
+        if (regPlaceholder) regPlaceholder.style.display = regCameraStream ? 'none' : 'flex';
     }
 
     if (startRegCamBtn) {
         startRegCamBtn.addEventListener('click', async () => {
-            if (!regStream) {
+            if (!regCameraStream) {
                 try {
-                    regStream = await navigator.mediaDevices.getUserMedia({
+                    regCameraStream = await navigator.mediaDevices.getUserMedia({
                         video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
                     });
-                    regVideo.srcObject = regStream;
+                    regVideo.srcObject = regCameraStream;
                     regVideo.style.display = 'block';
                     regPlaceholder.style.display = 'none';
                     if (regPreview) regPreview.style.display = 'none';
@@ -162,8 +162,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 // Stop camera
-                regStream.getTracks().forEach(t => t.stop());
-                regStream = null;
+                regCameraStream.getTracks().forEach(t => t.stop());
+                regCameraStream = null;
                 regVideo.style.display = 'none';
                 regPlaceholder.style.display = 'flex';
                 captureFaceBtn.disabled = true;
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (captureFaceBtn) {
         captureFaceBtn.addEventListener('click', async () => {
-            if (!regStream) return;
+            if (!regCameraStream) return;
 
             captureFaceBtn.textContent = 'Validating…';
             captureFaceBtn.disabled = true;
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     capturedImageBase64 = null;
 
                     // Stop camera and reset UI
-                    if (regStream) { regStream.getTracks().forEach(t => t.stop()); regStream = null; }
+                    if (regCameraStream) { regCameraStream.getTracks().forEach(t => t.stop()); regCameraStream = null; }
                     regVideo.style.display = 'none';
                     if (regPreview) regPreview.style.display = 'none';
                     regPlaceholder.style.display = 'flex';
@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggleCamBtn    = document.getElementById('toggle-camera-btn');
     const recentScansBody = document.getElementById('recent-scans-body');
 
-    let liveStream      = null;
+    let liveCameraStream = null;
     let attendanceTimer = null;
 
     // State machine
@@ -324,19 +324,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let noFaceCount        = 0;
     let scanCount          = 0;
     let accumulatedMatches = [];
-    let liveStream         = null;
     let activeVerifiedUser = null;
 
     if (toggleCamBtn) {
         toggleCamBtn.addEventListener('click', async () => {
-            if (!liveStream) {
+            if (!liveCameraStream) {
                 try {
-                    liveStream = await navigator.mediaDevices.getUserMedia({
+                    liveCameraStream = await navigator.mediaDevices.getUserMedia({
                         video: { width: { ideal: 640 }, height: { ideal: 480 } }
                     });
 
                     const videoEl         = document.createElement('video');
-                    videoEl.srcObject     = liveStream;
+                    videoEl.srcObject     = liveCameraStream;
                     videoEl.autoplay      = true;
                     videoEl.playsInline   = true;
                     videoEl.id            = 'camera-feed';
@@ -393,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function stopLiveCamera(btn) {
-        if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
+        if (liveCameraStream) { liveCameraStream.getTracks().forEach(t => t.stop()); liveCameraStream = null; }
         clearInterval(attendanceTimer);
         noFaceCount        = 0;
         currentState       = STATE_EMPTY;
@@ -572,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     clearAlert('attendance');
                     if (bestMatch.status === 'Success') {
                         showAlert('Attendance marked successfully.', 'success', 'attendance', 6000);
-                        addRecentScan(bestMatch.name, bestMatch.student_id, bestMatch.time, 'Present');
+                        addRecentScan(bestMatch.name, bestMatch.student_id, bestMatch.time, bestMatch.attendance_status || 'Present');
                     } else {
                         // Already Marked
                         showAlert('Attendance already marked.', 'info', 'attendance', 6000);
@@ -604,11 +603,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const row = document.createElement('tr');
         row.style.animation = 'rowIn 0.4s ease';
+        const badgeClass = status ? `status-${status.replace(/\s+/g, '-').toLowerCase()}` : 'status-present';
+        
         row.innerHTML = `
             <td>${name}</td>
             <td>${id}</td>
             <td>${time}</td>
-            <td><span class="status-badge status-present">${status}</span></td>
+            <td><span class="status-badge ${badgeClass}">${status}</span></td>
         `;
         recentScansBody.prepend(row);
 
@@ -650,13 +651,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 data.forEach(r => {
                     const row = document.createElement('tr');
+                    const badgeClass = r.status ? `status-${r.status.replace(/\s+/g, '-').toLowerCase()}` : 'status-present';
                     row.innerHTML = `
                         <td>${r.student_id}</td>
                         <td>${r.name}</td>
                         <td>${r.department}</td>
                         <td>${r.date}</td>
                         <td>${r.time}</td>
-                        <td><span class="status-badge status-present">${r.status}</span></td>
+                        <td><span class="status-badge ${badgeClass}">${r.status}</span></td>
                     `;
                     reportTableBody.appendChild(row);
                 });
@@ -733,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     pieChart = new Chart(ctx, {
                         type: 'pie',
                         data: {
-                            labels: ['Present', 'Late', 'Absent'],
+                            labels: ['Present', 'Late Present', 'Absent'],
                             datasets: [{
                                 data: [data.present_students, data.late_students, data.absent_students],
                                 backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
