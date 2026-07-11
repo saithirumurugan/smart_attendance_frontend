@@ -7,76 +7,120 @@
     <meta name="description" content="Automated face recognition attendance system for accurate, real-time tracking">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="alert-container" class="alert-container"></div>
 
-    <header>
-        <div class="logo">Smart Attendance</div>
-        <nav>
-            <ul id="main-nav">
-                <li><a href="#" data-target="live-attendance" class="active nav-link" id="nav-live">Live Attendance</a></li>
-                <li><a href="#" data-target="registration"   class="nav-link" id="nav-register">Registration</a></li>
-                <li><a href="#" data-target="admin-dashboard" class="nav-link" id="nav-dashboard">Dashboard</a></li>
-                <li><a href="#" data-target="student-management" class="nav-link" id="nav-students">Manage Students</a></li>
-                <li><a href="#" data-target="reports"        class="nav-link" id="nav-reports">Reports</a></li>
-                <li><a href="#" data-target="admin-settings" class="nav-link" id="nav-settings">Settings &amp; Tools</a></li>
-            </ul>
-        </nav>
+    <div class="bg-effects">
+        <div class="circuit-pattern"></div>
+        <div class="particles"></div>
+    </div>
+
+    <header class="futuristic-header">
+        <div class="header-title-container">
+            <h1 class="metallic-title">FACE RECOGNITION ATTENDANCE SYSTEM</h1>
+            <p class="subtitle">ENTERPRISE BIOMETRIC ATTENDANCE &bull; AI POWERED</p>
+            <div class="glowing-divider"></div>
+        </div>
     </header>
 
-    <main>
+    <div class="app-container">
+        <aside class="sidebar glass">
+                <ul id="main-nav">
+                    <li>
+                        <a href="#" data-target="admin-dashboard" class="nav-link" id="nav-dashboard">
+                            <span class="icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16m-7 6h7"></path></svg></span> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-target="live-attendance" class="active nav-link" id="nav-live">
+                            <span class="icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></span> Live Attendance
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-target="registration" class="nav-link" id="nav-register">
+                            <span class="icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg></span> Registration
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#" data-target="reports" class="nav-link" id="nav-reports">
+                            <span class="icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></span> Reports
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-target="admin-settings" class="nav-link" id="nav-settings">
+                            <span class="icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg></span> Settings &amp; Tools
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-target="about-project" class="nav-link" id="nav-about">
+                            <span class="icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span> About
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="btn btn-glow">☀️ Light Mode</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
 
         <!-- ================================================================
              LIVE ATTENDANCE
         ================================================================ -->
-        <section id="live-attendance" class="section active glass card">
+        <section id="live-attendance" class="section active">
             <h2>Live Attendance Tracking</h2>
-            <p class="section-desc">The system is actively monitoring and recording attendance in real time.</p>
+            <p class="section-desc">System actively monitoring and recording attendance in real-time.</p>
 
-            <div class="camera-container">
-                <!-- Live webcam stream displayed here -->
-                <video id="camera-feed" autoplay playsinline muted
-                       style="width:100%;height:100%;object-fit:cover;display:none;"></video>
-                <!-- Hidden canvas used only for capturing frames to send to backend -->
-                <canvas id="capture-canvas" style="display:none;"></canvas>
-                <!-- Placeholder shown before camera starts -->
-                <div id="camera-placeholder"
-                     style="width:100%;height:100%;display:flex;flex-direction:column;
-                            align-items:center;justify-content:center;
-                            color:var(--text-muted);gap:0.75rem;">
-                    <span style="font-size:3rem;">📷</span>
-                    <span style="font-size:1rem;">Click "Start Camera" to begin</span>
+            <div style="display:flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start;">
+                <!-- LEFT PANEL -->
+                <div class="glass card" style="flex: 1; min-width: 350px;">
+                    <h3>Camera Feed</h3>
+                    <div class="camera-container">
+                        <video id="camera-feed" autoplay playsinline muted
+                               style="width:100%;height:100%;object-fit:cover;display:none;"></video>
+                        <canvas id="capture-canvas" style="display:none;"></canvas>
+                        <div id="camera-placeholder"
+                             style="width:100%;height:100%;display:flex;flex-direction:column;
+                                    align-items:center;justify-content:center;
+                                    color:var(--text-muted);gap:0.75rem;">
+                            <span style="font-size:3rem;">📹</span>
+                            <span style="font-size:1rem;">Click "Start Camera" to begin</span>
+                        </div>
+                        <div class="camera-overlay" id="attendance-status" style="display:none;">
+                            <span id="status-icon">📷</span>
+                            <span id="status-text">Camera Not Started</span>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center; display:flex; justify-content:center; gap:1rem;">
+                        <button class="btn" id="toggle-camera-btn">▶ Start Camera</button>
+                        <button class="btn btn-secondary" id="nav-btn-manage-students">Manage Students</button>
+                    </div>
                 </div>
-                <!-- Status overlay on top of video -->
-                <div class="camera-overlay" id="attendance-status" style="display:none;">
-                    <span id="status-icon">📷</span>
-                    <span id="status-text">Camera Not Started</span>
-                </div>
-            </div>
 
-            <div style="text-align:center; margin-top:1rem;">
-                <button class="btn" id="toggle-camera-btn">▶ Start Camera</button>
-            </div>
-
-            <div style="margin-top:2rem;">
-                <h3>Recent Scans</h3>
-                <div class="table-container" style="margin-top:1rem;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Student ID</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recent-scans-body">
-                            <tr><td colspan="4" class="empty-row">No scans yet</td></tr>
-                        </tbody>
-                    </table>
+                <!-- RIGHT PANEL -->
+                <div class="glass card" style="flex: 1; min-width: 350px; display: flex; flex-direction: column; max-height: calc(100vh - 200px);">
+                    <h3>Attendance Log</h3>
+                    <div class="table-container" style="flex: 1;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Student ID</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-scans-body">
+                                <tr><td colspan="4" class="empty-row">No scans yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
@@ -100,6 +144,32 @@
                 <div class="form-group">
                     <label for="department">Department</label>
                     <input type="text" id="department" class="form-control" placeholder="Computer Science" required>
+                </div>
+                <div style="display:flex; gap:1rem;">
+                    <div class="form-group" style="flex:1;">
+                        <label for="year">Year</label>
+                        <input type="text" id="year" class="form-control" placeholder="e.g. 1st Year">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="section">Section</label>
+                        <input type="text" id="section" class="form-control" placeholder="e.g. A">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="mother-name">Mother Name</label>
+                    <input type="text" id="mother-name" class="form-control" placeholder="Jane Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="father-name">Father Name</label>
+                    <input type="text" id="father-name" class="form-control" placeholder="John Doe Sr." required>
+                </div>
+                <div class="form-group">
+                    <label for="parent-contact">Parent Contact Number</label>
+                    <input type="tel" id="parent-contact" class="form-control" placeholder="1234567890" pattern="[0-9]{10,15}" title="Please enter a valid phone number (10 to 15 digits)" required>
+                </div>
+                <div class="form-group">
+                    <label for="sibling-name">Sibling Name</label>
+                    <input type="text" id="sibling-name" class="form-control" placeholder="Sibling Name (or NIL)">
                 </div>
 
                 <div class="form-group">
@@ -138,29 +208,38 @@
             <h2>Faculty Dashboard</h2>
             <div class="stats-grid">
                 <div class="stat-card">
+                    <svg class="stat-icon" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--accent);margin-bottom:0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                     <h3>Total Students</h3>
                     <p id="stat-total">0</p>
                 </div>
                 <div class="stat-card stat-present">
+                    <svg class="stat-icon" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--success);margin-bottom:0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <h3>Present Today</h3>
                     <p id="stat-present">0</p>
                 </div>
                 <div class="stat-card stat-late">
+                    <svg class="stat-icon" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--warning);margin-bottom:0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <h3>Late Comers</h3>
                     <p id="stat-late">0</p>
                 </div>
                 <div class="stat-card stat-absent">
+                    <svg class="stat-icon" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--danger);margin-bottom:0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <h3>Absent Today</h3>
                     <p id="stat-absent">0</p>
                 </div>
                 <div class="stat-card stat-percent">
+                    <svg class="stat-icon" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--accent);margin-bottom:0.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
                     <h3>Attendance %</h3>
                     <p id="stat-percent">0%</p>
                 </div>
             </div>
-            <div style="display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap;">
-                <div class="chart-box glass" style="flex:1;min-width:300px;padding:1rem;">
+            <div style="display:flex; justify-content:center; margin-top:2rem;">
+                <div class="chart-box glass" style="position:relative; width:350px; height:350px; max-width:100%; margin: 0 auto; padding:1.5rem; display:flex; justify-content:center; align-items:center;">
                     <canvas id="attendancePieChart"></canvas>
+                    <div id="chart-center-text" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; pointer-events:none;">
+                        <div id="chart-center-val" style="font-size:2.5rem; font-weight:800; color:var(--text-main); text-shadow: 0 0 10px rgba(255,255,255,0.1);">0%</div>
+                        <div style="font-size:0.9rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:1px;">Attendance</div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -183,15 +262,17 @@
                 <table id="students-table">
                     <thead>
                         <tr>
-                            <th>Student ID</th>
+                            <th>Photo</th>
                             <th>Name</th>
+                            <th>Register Number</th>
                             <th>Department</th>
-                            <th>Registered On</th>
+                            <th>Year</th>
+                            <th>Section</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="students-table-body">
-                        <tr><td colspan="5" class="empty-row">Loading students...</td></tr>
+                        <tr><td colspan="7" class="empty-row">Loading students...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -223,28 +304,116 @@
         </section>
 
         <!-- ================================================================
+             STUDENT PROFILE
+        ================================================================ -->
+        <section id="student-profile" class="section glass card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+                <h2>Student Profile</h2>
+                <div style="display:flex; gap:1rem;">
+                    <button class="btn btn-secondary" id="btn-edit-profile">Edit Student</button>
+                    <button class="btn btn-secondary" id="btn-back-to-students">← Back to Manage Students</button>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:2rem;">
+                <!-- Registration Details -->
+                <div class="card glass" style="flex:2; min-width:300px;">
+                    <h3>Registration Details</h3>
+                    <div style="display:flex; align-items:center; gap:2rem; margin-bottom:1.5rem; margin-top:1rem;">
+                        <div style="width:100px;height:100px;border-radius:50%;background:#334155;display:flex;align-items:center;justify-content:center;font-size:3rem;flex-shrink:0;">
+                            👤
+                        </div>
+                        <div>
+                            <h2 id="profile-name" style="margin:0; margin-bottom:0.25rem;">-</h2>
+                            <p id="profile-id" style="color:var(--text-muted); margin:0;">-</p>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem;">
+                        <div><strong style="color:var(--text-muted);">Department</strong><br><span id="profile-dept">-</span></div>
+                        <div><strong style="color:var(--text-muted);">Year</strong><br><span id="profile-year">-</span></div>
+                        <div><strong style="color:var(--text-muted);">Section</strong><br><span id="profile-section">-</span></div>
+                        <div><strong style="color:var(--text-muted);">Mother Name</strong><br><span id="profile-mother">-</span></div>
+                        <div><strong style="color:var(--text-muted);">Father Name</strong><br><span id="profile-father">-</span></div>
+                        <div><strong style="color:var(--text-muted);">Parent Contact</strong><br><span id="profile-contact">-</span></div>
+                        <div><strong style="color:var(--text-muted);">Sibling Name</strong><br><span id="profile-sibling">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Attendance & Extra Info -->
+                <div style="flex:1; min-width:300px; display:flex; flex-direction:column; gap:2rem;">
+                    <div class="card glass">
+                        <h3>Attendance Summary</h3>
+                        <div style="font-size:2.5rem; font-weight:bold; color:var(--primary); margin:1rem 0;" id="profile-att-pct">0%</div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                            <div class="stat-card stat-present" style="padding:1rem;">
+                                <h4>Present</h4><p id="profile-att-present" style="font-size:1.5rem;margin:0;">0</p>
+                            </div>
+                            <div class="stat-card stat-absent" style="padding:1rem;">
+                                <h4>Absent</h4><p id="profile-att-absent" style="font-size:1.5rem;margin:0;">0</p>
+                            </div>
+                            <div class="stat-card stat-late" style="padding:1rem;">
+                                <h4>Late</h4><p id="profile-att-late" style="font-size:1.5rem;margin:0;">0</p>
+                            </div>
+                        </div>
+                        <div style="margin-top:1.5rem;">
+                            <strong style="color:var(--text-muted);">Last Attendance</strong><br>
+                            <span id="profile-last-att">-</span>
+                        </div>
+                    </div>
+
+                    <div class="card glass">
+                        <h3>Registration Information</h3>
+                        <div style="margin-top:1rem;">
+                            <strong style="color:var(--text-muted);">Registration Date</strong><br>
+                            <span id="profile-reg-date">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
              REPORTS
         ================================================================ -->
         <section id="reports" class="section glass card">
             <h2>Attendance Reports</h2>
+            
+            <!-- Filters -->
             <div style="display:flex;gap:1rem;margin-bottom:1.5rem;align-items:center;flex-wrap:wrap;">
-                <input type="date" id="report-date" class="form-control" style="width:auto;">
-                <input type="text"  id="report-search" class="form-control"
-                       placeholder="Search name or ID..." style="width:200px;">
-                <button class="btn" id="fetch-report">Fetch Report</button>
-                <button class="btn btn-secondary" id="export-csv">Export CSV</button>
+                <label for="report-from-date" style="font-size:0.9rem; color:var(--text-muted);">From:</label>
+                <input type="date" id="report-from-date" class="form-control" style="width:auto;" title="From Date">
+                
+                <label for="report-to-date" style="font-size:0.9rem; color:var(--text-muted);">To:</label>
+                <input type="date" id="report-to-date" class="form-control" style="width:auto;" title="To Date">
+                
+                <input type="text" id="report-search" class="form-control" placeholder="Search Name or ID..." style="flex:1;min-width:150px;">
+                <button class="btn" id="btn-fetch-reports">Fetch</button>
+                <button class="btn btn-secondary" id="btn-export-csv">Export CSV</button>
+                <button class="btn btn-secondary" id="btn-export-pdf">Export PDF</button>
             </div>
 
-            <!-- Summary badges -->
-            <div class="report-summary" id="report-summary" style="display:none;margin-bottom:1rem;">
-                <span class="badge badge-present" id="badge-present">Present: 0</span>
-                <span class="badge badge-late"    id="badge-late">Late: 0</span>
-                <span class="badge badge-absent"  id="badge-absent">Absent: 0</span>
-                <span class="badge badge-pct"     id="badge-pct">Attendance: 0%</span>
+            <!-- Summary Cards -->
+            <div class="report-summary" id="report-summary" style="display:none; gap:1rem; margin-bottom:2rem; flex-wrap:wrap;">
+                <div class="card glass" style="flex:1; min-width:150px; text-align:center; padding:1.5rem 1rem;">
+                    <h3 style="font-size:2rem; color:var(--success); margin:0;" id="summary-present">0</h3>
+                    <div style="color:var(--text-muted); font-size:0.9rem; margin-top:0.5rem;">Total Present</div>
+                </div>
+                <div class="card glass" style="flex:1; min-width:150px; text-align:center; padding:1.5rem 1rem;">
+                    <h3 style="font-size:2rem; color:var(--danger); margin:0;" id="summary-absent">0</h3>
+                    <div style="color:var(--text-muted); font-size:0.9rem; margin-top:0.5rem;">Total Absent</div>
+                </div>
+                <div class="card glass" style="flex:1; min-width:150px; text-align:center; padding:1.5rem 1rem;">
+                    <h3 style="font-size:2rem; color:var(--warning); margin:0;" id="summary-late">0</h3>
+                    <div style="color:var(--text-muted); font-size:0.9rem; margin-top:0.5rem;">Total Late</div>
+                </div>
+                <div class="card glass" style="flex:1; min-width:150px; text-align:center; padding:1.5rem 1rem;">
+                    <h3 style="font-size:2rem; color:var(--primary); margin:0;" id="summary-total">0</h3>
+                    <div style="color:var(--text-muted); font-size:0.9rem; margin-top:0.5rem;">Total Records</div>
+                </div>
             </div>
 
             <div class="table-container">
-                <table>
+                <table id="report-table">
                     <thead>
                         <tr>
                             <th>Student ID</th>
@@ -320,14 +489,83 @@
             </div>
         </section>
 
+        <!-- ================================================================
+             ABOUT PROJECT
+        ================================================================ -->
+        <section id="about-project" class="section glass card">
+            <h2>About Project</h2>
+            <p class="section-desc">Details and information about the Face Recognition Attendance System.</p>
+            
+            <div style="display:flex; flex-direction:column; gap:2rem;">
+                <div class="card glass">
+                    <h3>Face Recognition Attendance System</h3>
+                    <p style="color:var(--text-muted); line-height:1.6;">An AI-powered attendance management system that uses facial recognition technology to automatically identify students and record attendance in real time. The system improves accuracy, reduces manual work, and prevents proxy attendance.</p>
+                </div>
+                
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1.5rem;">
+                    <div class="card glass">
+                        <h3>Features</h3>
+                        <ul class="about-list">
+                            <li>Face Recognition</li>
+                            <li>Student Registration</li>
+                            <li>Real-time Attendance</li>
+                            <li>Attendance Reports</li>
+                            <li>Dashboard Analytics</li>
+                            <li>Backup Support</li>
+                            <li>Dark/Light Mode</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card glass">
+                        <h3>Technologies Used</h3>
+                        <ul class="about-list">
+                            <li>Python</li>
+                            <li>Flask</li>
+                            <li>OpenCV</li>
+                            <li>face_recognition</li>
+                            <li>HTML</li>
+                            <li>CSS</li>
+                            <li>JavaScript</li>
+                            <li>MySQL</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card glass">
+                        <h3>Advantages</h3>
+                        <ul class="about-list">
+                            <li>Fast</li>
+                            <li>Secure</li>
+                            <li>Accurate</li>
+                            <li>Contactless</li>
+                            <li>Easy to Use</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card glass" style="text-align:center;">
+                    <h3 style="margin-bottom:0.5rem;">Developed By</h3>
+                    <p style="font-size:1.25rem; font-weight:600; color:var(--text-main);">Sai Thirumurugan</p>
+                    <p style="color:var(--text-muted);">Department: Computer Science and Engineering</p>
+                </div>
+            </div>
+            
+            <div style="text-align:center; margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border); color:var(--text-muted); font-size:0.9rem;">
+                &copy; 2026 Face Recognition Attendance System
+            </div>
+        </section>
+
     </main>
+    </div>
 
     <!-- Edit Student Modal -->
     <div id="edit-modal" class="modal-overlay" style="display:none;">
-        <div class="modal-box card glass">
+        <div class="modal-box card glass" style="max-height:90vh; overflow-y:auto; width:90%; max-width:500px;">
             <h3>Edit Student</h3>
             <form id="edit-student-form">
-                <input type="hidden" id="edit-student-id">
+                <div class="form-group">
+                    <label>Register Number</label>
+                    <input type="text" id="edit-student-id" class="form-control" required>
+                </div>
                 <div class="form-group">
                     <label>Name</label>
                     <input type="text" id="edit-student-name" class="form-control" required>
@@ -335,6 +573,32 @@
                 <div class="form-group">
                     <label>Department</label>
                     <input type="text" id="edit-student-dept" class="form-control" required>
+                </div>
+                <div style="display:flex; gap:1rem;">
+                    <div class="form-group" style="flex:1;">
+                        <label>Year</label>
+                        <input type="text" id="edit-student-year" class="form-control">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Section</label>
+                        <input type="text" id="edit-student-section" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mother Name</label>
+                    <input type="text" id="edit-student-mother" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Father Name</label>
+                    <input type="text" id="edit-student-father" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Parent Contact Number</label>
+                    <input type="tel" id="edit-student-contact" class="form-control" pattern="[0-9]{10,15}" title="Please enter a valid phone number (10 to 15 digits)" required>
+                </div>
+                <div class="form-group">
+                    <label>Sibling Name</label>
+                    <input type="text" id="edit-student-sibling" class="form-control" placeholder="Sibling Name (or NIL)">
                 </div>
                 <div style="display:flex;gap:0.75rem;margin-top:1rem;">
                     <button type="submit" class="btn" style="flex:1;">Save Changes</button>
@@ -345,6 +609,10 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="app.js"></script>
+    <!-- PDF Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <script src="app.js?v=1.1"></script>
 </body>
 </html>
